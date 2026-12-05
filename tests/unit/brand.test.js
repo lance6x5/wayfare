@@ -26,6 +26,7 @@ function walk(dir) {
 
 test("no banned names or attributions anywhere in the project", () => {
   for (const f of walk(".")) {
+    if (f === "./tests/unit/brand.test.js") continue; // this file holds the pattern itself
     let text = fs.readFileSync(path.join(ROOT, f), "utf8");
     // .gitignore keeps the local tool-settings folder out of git (one line, built from pieces here).
     const localSettingsLine = [".cla", "ude/"].join("");
