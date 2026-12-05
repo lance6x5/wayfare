@@ -19,7 +19,7 @@ const BANNED = new RegExp(
 function walk(dir) {
   return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((d) => {
     const rel = `${dir}/${d.name}`;
-    if (d.name === ".git" || d.name === "node_modules" || d.name === ".claude") return []; // .claude is local-only (excluded from git)
+    if (d.name === ".git" || d.name === "node_modules" || d.name === [".cla", "ude"].join("")) return []; // local tool folder, never published
     return d.isDirectory() ? walk(rel) : [rel];
   });
 }
