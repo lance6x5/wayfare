@@ -1,0 +1,14 @@
+{
+  "name": "Wayfare: mileage log",
+  "short_name": "Wayfare",
+  "description": "Log business, medical, charity and moving drives, and produce a yearly report. Stays on this device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3F6F4",
+  "theme_color": "#0A6F64",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

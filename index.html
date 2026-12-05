@@ -1,0 +1,65 @@
+<!-- Wayfare · © 2026 Silverlight DevTech. All rights reserved. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0A6F64">
+  <!-- Nothing leaves this device: no third-party origins, no inline scripts, no inline styles. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Wayfare: a mileage log for business, medical, charity and moving drives, with a yearly report. Stays on this device.">
+  <meta name="author" content="Silverlight DevTech">
+  <meta name="copyright" content="© 2026 Silverlight DevTech. All rights reserved.">
+  <title>Wayfare: mileage log</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="src/ui/styles.css">
+  <script type="module" src="src/app/main.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#view" id="skip-link">Skip to content</a>
+
+<header class="topbar">
+  <div class="brand">
+    <img class="brand-mark" src="icons/icon.svg" alt="" width="36" height="36">
+    <div>
+      <p class="brand-name">Wayfare</p>
+      <p class="brand-tag">Mileage log, kept on this device</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="btn ghost small" id="sound-toggle" aria-pressed="false">Celebration sound: off</button>
+    <button type="button" class="btn ghost small" id="theme-toggle">Theme: auto</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#log" data-route="log">Log trip</a>
+  <a href="#year" data-route="year">Year</a>
+  <a href="#vehicles" data-route="vehicles">Vehicles</a>
+  <a href="#report" data-route="report">Report</a>
+  <a href="#data" data-route="data">Data</a>
+</nav>
+
+<main id="view" class="main" tabindex="-1">
+  <div class="skeleton" aria-hidden="true">
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card short"></div>
+  </div>
+</main>
+
+<div class="toast" id="status" role="status" aria-live="polite"></div>
+
+<!-- Shown only if src/app/main.js never runs, e.g. when index.html is opened
+     straight from the folder (file://), where browsers block module scripts. -->
+<div class="boot-error" id="boot-error" role="alert">
+  <p><strong>Wayfare didn't start.</strong></p>
+  <p>It has to be opened through its local server, not by double-clicking index.html.
+    Double-click <code>start.cmd</code> (Windows) or <code>start.command</code> (Mac) in the project folder,
+    or run <code>node scripts/serve.mjs</code> and open <code>http://localhost:5211/</code>.</p>
+</div>
+</body>
+</html>

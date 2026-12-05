@@ -1,0 +1,15 @@
+# Shareable zips and local certificates (never share)
+dist/
+.cert/
+
+# Local tool settings (never share)
+.claude/
+
+# Browser test profiles
+*-test-*/
+.chrome-profile*/
+
+# Node and OS leftovers
+node_modules/
+.DS_Store
+Thumbs.db

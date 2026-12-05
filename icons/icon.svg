@@ -1,0 +1,8 @@
+<!-- Wayfare · © 2026 Silverlight DevTech. All rights reserved. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0A6F64"/>
+  <path d="M14 46 C 22 30, 30 40, 34 28 S 46 18, 50 18" fill="none" stroke="#F3F6F4" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7"/>
+  <circle cx="14" cy="46" r="5" fill="#5ED2BE"/>
+  <path d="M50 8 C 57 8, 60 13, 60 19 C 60 27, 50 36, 50 36 C 50 36, 40 27, 40 19 C 40 13, 43 8, 50 8 Z" fill="#F2B705"/>
+  <circle cx="50" cy="19" r="4" fill="#0A6F64"/>
+</svg>
