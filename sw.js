@@ -8,7 +8,7 @@
 // - Caches from earlier versions are deleted on activate.
 
 // Bump when the app shell changes in a way that must not mix with old files.
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const CACHE = `wayfare-shell-${VERSION}`;
 
 // PRECACHE-START
