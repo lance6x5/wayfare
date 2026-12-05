@@ -3,7 +3,6 @@ dist/
 .cert/
 
 # Local tool settings (never share)
-.claude/
 
 # Browser test profiles
 *-test-*/
