@@ -9,6 +9,7 @@ import { buildBackup, parseBackup } from "../../core/backup.js";
 import { emptyData, yearsIn } from "../../core/model.js";
 import { localIsoDate, formatIsoDate } from "../../core/dates.js";
 import { APP_VERSION } from "../../core/version.js";
+import { iconLabel, setLabel } from "../../ui/icons.js";
 
 /** @typedef {import("../context.js").AppContext} AppContext */
 /** @typedef {import("../context.js").View} View */
@@ -24,7 +25,7 @@ export function createDataView(ctx) {
 
   const csvYear = h("select", { id: "csv-year", name: "csvYear" });
   const csvStatus = h("p", { className: "muted", "aria-live": "polite" });
-  const csvBtn = h("button", { type: "button", className: "btn primary" }, "Download CSV for this year");
+  const csvBtn = h("button", { type: "button", className: "btn primary" }, ...iconLabel("download", "Download CSV for this year"));
   csvBtn.addEventListener("click", () => {
     const data = ctx.getData();
     const year = csvYear.value === "all" ? null : Number(csvYear.value);
@@ -39,7 +40,7 @@ export function createDataView(ctx) {
     ctx.announce(`CSV downloaded with ${trips.length} trips.`);
   });
 
-  const backupBtn = h("button", { type: "button", className: "btn" }, "Download full JSON backup");
+  const backupBtn = h("button", { type: "button", className: "btn" }, ...iconLabel("download", "Download full JSON backup"));
   backupBtn.addEventListener("click", () => {
     const name = `wayfare-backup-${localIsoDate()}.json`;
     downloadText(name, buildBackup(ctx.getData()), "application/json;charset=utf-8");
@@ -106,16 +107,16 @@ export function createDataView(ctx) {
   });
 
   let eraseArmed = false;
-  const eraseBtn = h("button", { type: "button", className: "btn ghost danger" }, "Erase all data in this browser");
+  const eraseBtn = h("button", { type: "button", className: "btn ghost danger" }, ...iconLabel("trash", "Erase all data in this browser"));
   eraseBtn.addEventListener("click", () => {
     if (!eraseArmed) {
       eraseArmed = true;
-      eraseBtn.textContent = "Yes, erase everything";
+      setLabel(eraseBtn, "Yes, erase everything");
       ctx.announce("Press the button again to confirm. This cannot be undone.");
       return;
     }
     eraseArmed = false;
-    eraseBtn.textContent = "Erase all data in this browser";
+    setLabel(eraseBtn, "Erase all data in this browser");
     const current = ctx.getData();
     const blank = emptyData();
     if (ctx.commit({ ...blank, settings: { ...blank.settings, theme: current.settings.theme, sound: current.settings.sound } })) {

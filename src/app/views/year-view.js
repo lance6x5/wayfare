@@ -4,6 +4,7 @@
 // chart, and the trip list, all filtered by year, purpose and vehicle.
 import { h, emptyState } from "../dom.js";
 import { odometer, countTo, bars, stagger, pulse } from "../../ui/effects.js";
+import { iconLabel, distanceMarker, routeTitle } from "../../ui/icons.js";
 import { summarise, filterTrips, sortTrips, tripDeduction, rateFor, tripTotal } from "../../core/summary.js";
 import { yearsIn } from "../../core/model.js";
 import { formatNumber } from "../../core/numbers.js";
@@ -42,7 +43,7 @@ export function createYearView(ctx) {
 
   const distanceOdo = h("div", { className: "odometer", "aria-live": "polite" });
   const distanceUnit = h("p", { className: "muted" });
-  const distanceCard = h("div", { className: "card total total-distance" },
+  const distanceCard = h("div", { className: "card total total-distance instrument" },
     h("p", { className: "eyebrow" }, "Distance"),
     distanceOdo,
     distanceUnit,
@@ -65,7 +66,7 @@ export function createYearView(ctx) {
   const chart = h("div", { className: "chart", role: "group", "aria-label": "Distance by month" });
   const tripList = h("ol", { className: "trip-list", "aria-label": "Trips in this view" });
   const emptyTrips = emptyState("No trips match these filters. Clear a filter, or log a trip for this year.",
-    h("a", { className: "btn", href: "#log" }, "Log a trip"),
+    h("a", { className: "btn", href: "#log" }, ...iconLabel("log", "Log a trip")),
   );
   emptyTrips.hidden = true;
 
@@ -172,9 +173,9 @@ export function createYearView(ctx) {
     const purposeRows = PURPOSES.map((p) => {
       const b = s.byPurpose[p];
       const share = s.distance > 0 ? Math.round((b.distance / s.distance) * 100) : 0;
-      return h("li", { className: "purpose-row" },
+      return h("li", { className: "purpose-row", dataset: { purpose: p } },
         h("div", { className: "purpose-head" },
-          h("span", { className: "purpose-name" }, PURPOSE_LABELS[p]),
+          h("span", { className: "purpose-name tag", dataset: { purpose: p } }, PURPOSE_LABELS[p]),
           h("span", { className: "muted" }, `${b.count} ${b.count === 1 ? "trip" : "trips"}`),
         ),
         h("div", { className: "purpose-track", "aria-hidden": "true" }, h("div", { className: "purpose-fill", dataset: { share: String(share) } })),
@@ -183,7 +184,7 @@ export function createYearView(ctx) {
     });
     purposeList.append(...purposeRows);
     for (const fill of purposeList.querySelectorAll(".purpose-fill")) {
-      if (fill instanceof HTMLElement) fill.style.setProperty("--w", `${fill.dataset.share ?? 0}%`);
+      if (fill instanceof HTMLElement) fill.style.setProperty("--w-n", String(Number(fill.dataset.share ?? 0) / 100));
     }
     stagger(purposeRows);
 
@@ -200,12 +201,13 @@ export function createYearView(ctx) {
       const unitLabel = vehicle ? UNIT_LABELS[vehicle.unit] : "";
       const purposeText = t.purpose === "other" ? `Other: ${t.purposeNote}` : PURPOSE_LABELS[t.purpose];
       return h("li", { className: "trip-item" },
+        distanceMarker(formatNumber(tripTotal(t), 1), vehicle ? (vehicle.unit === "miles" ? "mi" : "km") : ""),
         h("div", { className: "trip-main" },
-          h("p", { className: "trip-title" }, `${t.from} to ${t.to}`),
+          routeTitle(t.from, t.to),
           h("p", { className: "trip-meta" },
             h("time", { dateTime: t.date }, formatIsoDate(t.date)),
             " · ",
-            h("span", { className: "tag" }, purposeText),
+            h("span", { className: "tag", dataset: { purpose: t.purpose } }, purposeText),
             vehicle ? ` · ${vehicle.name}` : "",
           ),
         ),

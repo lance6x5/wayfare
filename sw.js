@@ -8,7 +8,7 @@
 // - Caches from earlier versions are deleted on activate.
 
 // Bump when the app shell changes in a way that must not mix with old files.
-const VERSION = "0.1.1";
+const VERSION = "0.2.0";
 const CACHE = `wayfare-shell-${VERSION}`;
 
 // PRECACHE-START
@@ -17,8 +17,13 @@ const PRECACHE = [
   "index.html",
   "manifest.webmanifest",
   "icons/icon.svg",
+  "fonts/barlow-latin-400-normal.woff2",
+  "fonts/barlow-latin-600-normal.woff2",
+  "fonts/barlow-condensed-latin-600-normal.woff2",
+  "fonts/barlow-condensed-latin-800-normal.woff2",
   "src/ui/styles.css",
   "src/ui/effects.js",
+  "src/ui/icons.js",
   "src/app/context.js",
   "src/app/dom.js",
   "src/app/main.js",

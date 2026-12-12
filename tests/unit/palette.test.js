@@ -41,27 +41,48 @@ const themes = {
   dark: palette(":root[data-theme=\"dark\"]"),
 };
 
+/** Text on its background: 4.5:1. */
+const TEXT_PAIRS = [
+  ["ink", "bg"], ["ink", "surface"], ["ink", "surface-2"], ["ink", "field-bg"],
+  ["muted", "bg"], ["muted", "surface"], ["muted", "surface-2"],
+  ["on-yellow", "sign-yellow"], ["on-yellow", "sign-yellow-hover"],
+  ["on-sign", "sign-green"], ["on-sign", "sign-blue"], ["on-sign", "sign-red"], ["on-sign", "sign-brown"], ["on-sign", "sign-grey"],
+  ["on-orange", "sign-orange"],
+  ["on-asphalt", "asphalt"], ["on-asphalt", "asphalt-2"], ["on-asphalt-muted", "asphalt"], ["asphalt-yellow", "asphalt"],
+  ["reel-ink", "reel-face"], ["tenths-ink", "tenths-face"], ["marker-ink", "marker-bg"],
+  ["danger", "surface"], ["danger", "bg"], ["danger", "danger-soft"],
+  ["toast-ink", "toast-bg"], ["toast-error-ink", "toast-error-bg"],
+  ["bg", "ink"],
+];
+
+/** Borders, focus rings, chart bars and other UI parts: 3:1. */
+const UI_PAIRS = [
+  ["field-line", "surface"], ["field-line", "field-bg"], ["btn-line", "surface"], ["primary-line", "surface"],
+  ["focus", "surface"], ["focus", "bg"], ["focus", "surface-2"], ["asphalt-yellow", "asphalt"], ["asphalt-line", "asphalt"],
+  ["bar", "surface"], ["rule", "surface"], ["control", "field-bg"],
+];
+
 for (const [name, p] of Object.entries(themes)) {
   test(`${name} theme: text meets WCAG AA (4.5:1)`, () => {
-    const pairs = [
-      ["ink", "bg"], ["ink", "surface"], ["ink", "surface-2"],
-      ["muted", "bg"], ["muted", "surface"], ["muted", "surface-2"],
-      ["accent-ink", "accent"], ["danger", "surface"], ["danger", "danger-soft"],
-      ["toast-ink", "toast-bg"], ["ink", "accent-soft"], ["ink", "accent-soft"],
-    ];
-    for (const [fg, bg] of pairs) {
+    for (const [fg, bg] of TEXT_PAIRS) {
+      assert.ok(p[fg] && p[bg], `${fg} and ${bg} are defined`);
       const ratio = contrast(p[fg], p[bg]);
       assert.ok(ratio >= 4.5, `${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
     }
   });
 
-  test(`${name} theme: borders, focus rings and the accent meet 3:1 against their background`, () => {
-    for (const [fg, bg] of [["field-line", "surface"], ["focus", "surface"], ["accent", "surface"], ["accent", "bg"]]) {
+  test(`${name} theme: borders, focus rings, bars and signs meet 3:1 against their background`, () => {
+    for (const [fg, bg] of UI_PAIRS) {
+      assert.ok(p[fg] && p[bg], `${fg} and ${bg} are defined`);
       const ratio = contrast(p[fg], p[bg]);
       assert.ok(ratio >= 3, `${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
     }
   });
 }
+
+test("the automatic dark theme matches the dark theme", () => {
+  assert.deepEqual(palette(":root:not([data-theme=\"light\"])"), themes.dark);
+});
 
 test("the stylesheet declares both themes and the reduced-motion and print rules", () => {
   assert.match(css, /prefers-color-scheme: dark/);

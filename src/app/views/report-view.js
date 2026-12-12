@@ -10,6 +10,7 @@ import { formatIsoDate, localIsoDate } from "../../core/dates.js";
 import { convertDistance } from "../../core/distance.js";
 import { PURPOSES, PURPOSE_LABELS, UNIT_LABELS } from "../../core/types.js";
 import { RATE_NOTE } from "./vehicles-view.js";
+import { iconLabel } from "../../ui/icons.js";
 
 /** @typedef {import("../context.js").AppContext} AppContext */
 /** @typedef {import("../context.js").View} View */
@@ -25,7 +26,7 @@ export function createReportView(ctx) {
   let yearSig = "";
 
   const yearSel = h("select", { id: "report-year", name: "year" });
-  const printBtn = h("button", { type: "button", className: "btn primary", onclick: () => window.print() }, "Print or save as PDF");
+  const printBtn = h("button", { type: "button", className: "btn primary", onclick: () => window.print() }, ...iconLabel("print", "Print or save as PDF"));
   const controls = h("div", { className: "report-controls no-print card" },
     h("div", { className: "field" }, h("label", { for: "report-year" }, "Year"), yearSel),
     printBtn,

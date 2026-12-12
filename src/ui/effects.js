@@ -1,7 +1,7 @@
 /* Wayfare · © 2026 Silverlight DevTech. All rights reserved. */
 // @ts-check
-// Motion: count-ups, the odometer roll, bars that grow, staggered entrances,
-// the car on the road, the confetti burst and the chime. Each one checks
+// Motion: count-ups, the odometer wheels, bars that grow, staggered entrances,
+// the car on the road, the burst of lane dashes and the chime. Each one checks
 // prefers-reduced-motion and shows the final value at once when it's set.
 import { h, svgEl } from "../app/dom.js";
 
@@ -52,10 +52,13 @@ export function odometer(el, text) {
   const mask = text.replace(/\d/g, "0");
   if (el.dataset.mask !== mask) {
     el.dataset.mask = mask;
-    const reels = [...text].map((ch) =>
+    // Digits after the decimal mark sit on yellow wheels, like the tenths
+    // wheel of a car's odometer.
+    const decimalAt = text.lastIndexOf(decimalMark());
+    const reels = [...text].map((ch, i) =>
       /\d/.test(ch)
-        ? h("span", { className: "reel", "aria-hidden": "true" }, h("span", { className: "reel-strip" }, ...[..."0123456789"].map((d) => h("span", {}, d))))
-        : h("span", { className: "odo-sep", "aria-hidden": "true" }, ch),
+        ? h("span", { className: decimalAt >= 0 && i > decimalAt ? "reel tenths" : "reel", "aria-hidden": "true" }, h("span", { className: "reel-strip" }, ...[..."0123456789"].map((d) => h("span", {}, d))))
+        : h("span", { className: i === decimalAt ? "odo-sep odo-point" : "odo-sep", "aria-hidden": "true" }, ch),
     );
     el.replaceChildren(h("span", { className: "visually-hidden" }, text), ...reels);
   } else {
@@ -69,6 +72,11 @@ export function odometer(el, text) {
     const strip = strips[i++];
     if (strip instanceof HTMLElement) strip.style.setProperty("--d", ch);
   }
+}
+
+/** The reader's decimal mark, as formatNumber writes it. */
+function decimalMark() {
+  return new Intl.NumberFormat().formatToParts(1.5).find((p) => p.type === "decimal")?.value ?? ".";
 }
 
 /**
@@ -122,16 +130,18 @@ export function pulse(el) {
 }
 
 /**
- * A small car drives along a line at the bottom of the screen after a save.
+ * A small car drives along a lane-marked road at the bottom of the screen
+ * after a save.
  */
 export function carRun() {
   if (reducedMotion()) return;
   const car = svgEl("svg", { viewBox: "0 0 64 32", class: "car", "aria-hidden": "true", focusable: "false" }, [
-    svgEl("path", { d: "M4 22 L10 12 Q12 9 17 9 L40 9 Q45 9 48 13 L56 18 Q61 19 61 23 L61 25 L4 25 Z", class: "car-body" }),
-    svgEl("path", { d: "M18 12 L26 12 L26 17 L14 17 Z", class: "car-glass" }),
-    svgEl("path", { d: "M30 12 L40 12 L46 17 L30 17 Z", class: "car-glass" }),
-    svgEl("circle", { cx: "17", cy: "26", r: "4.5", class: "car-wheel" }),
-    svgEl("circle", { cx: "48", cy: "26", r: "4.5", class: "car-wheel" }),
+    svgEl("path", { d: "M58 17l6-2v6l-6-1z", class: "car-beam" }),
+    svgEl("path", { d: "M4 23V18l6-7h26l9 7h9q4 0 4 4v1z", class: "car-body" }),
+    svgEl("path", { d: "M13 13h9v5H9z", class: "car-glass" }),
+    svgEl("path", { d: "M25 13h10l6 5H25z", class: "car-glass" }),
+    svgEl("circle", { cx: "16", cy: "24", r: "4.5", class: "car-wheel" }),
+    svgEl("circle", { cx: "47", cy: "24", r: "4.5", class: "car-wheel" }),
   ]);
   const stage = h("div", { className: "car-stage", "aria-hidden": "true" }, car);
   document.body.append(stage);
@@ -152,7 +162,12 @@ export function burst() {
     canvas.remove();
     return;
   }
-  const colours = ["#0A6F64", "#5ED2BE", "#F2B705", "#E4572E", "#7C5CFF", "#FFFFFF"];
+  // Lane-marking dashes in the road-sign colours of the current theme.
+  const css = getComputedStyle(document.documentElement);
+  const colours = ["--sign-yellow", "--sign-green", "--sign-blue", "--sign-orange", "--ink"]
+    .map((name) => css.getPropertyValue(name).trim())
+    .filter(Boolean);
+  if (!colours.length) colours.push("currentColor");
   const particles = Array.from({ length: 110 }, () => ({
     x: canvas.width / 2,
     y: canvas.height * 0.3,
@@ -178,7 +193,7 @@ export function burst() {
       ctx.translate(p.x, p.y);
       ctx.rotate(p.spin);
       ctx.fillStyle = p.colour;
-      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      ctx.fillRect(-p.size, -p.size / 5, p.size * 2, p.size / 2.5);
       ctx.restore();
     }
     if (t < 1600) requestAnimationFrame(frame);

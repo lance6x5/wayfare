@@ -4,6 +4,7 @@
 // favourite routes, this year's glance, and the recent trips.
 import { h, emptyState, childElements } from "../dom.js";
 import { odometer, pulse, stagger, carRun } from "../../ui/effects.js";
+import { iconLabel, setLabel, routeShield, distanceMarker, routeTitle } from "../../ui/icons.js";
 import { saveTrip, removeTrip, addFavourite, placesIn } from "../../core/model.js";
 import { summarise, filterTrips, sortTrips, rateFor, tripTotal } from "../../core/summary.js";
 import { odometerDistance, totalDistance } from "../../core/distance.js";
@@ -41,7 +42,7 @@ export function createLogView(ctx) {
   // Glance: this year so far.
   const glanceOdo = h("div", { className: "odometer", "aria-live": "polite" });
   const glanceMeta = h("p", { className: "muted", "aria-live": "polite" });
-  const glanceCard = h("div", { className: "card glance" },
+  const glanceCard = h("div", { className: "card glance instrument" },
     h("p", { className: "eyebrow" }, "This year so far"),
     glanceOdo,
     glanceMeta,
@@ -66,8 +67,8 @@ export function createLogView(ctx) {
   const odoEndIn = h("input", { type: "text", id: "trip-odo-end", name: "odometerEnd", inputmode: "decimal", autocomplete: "off" });
   const notesIn = h("textarea", { id: "trip-notes", name: "notes", rows: 2, maxlength: 500 });
   const preview = h("p", { className: "preview", id: "trip-preview", "aria-live": "polite" });
-  const submitBtn = h("button", { type: "submit", className: "btn primary" }, "Save trip");
-  const cancelBtn = h("button", { type: "button", className: "btn ghost", hidden: true, onclick: () => cancelEdit() }, "Cancel edit");
+  const submitBtn = h("button", { type: "submit", className: "btn primary" }, ...iconLabel("check", "Save trip"));
+  const cancelBtn = h("button", { type: "button", className: "btn ghost", hidden: true, onclick: () => cancelEdit() }, ...iconLabel("close", "Cancel edit"));
   const formTitle = h("h2", { id: "form-title" }, "New trip");
 
   /** @type {Record<string, Slot>} */
@@ -140,7 +141,7 @@ export function createLogView(ctx) {
   const favList = h("ul", { className: "chip-list", "aria-label": "Favourite routes" });
   const favName = h("input", { type: "text", id: "fav-name", maxlength: 120, autocomplete: "off" });
   const favErr = h("p", { className: "field-error", id: "err-fav", hidden: true, "aria-live": "polite" });
-  const favSave = h("button", { type: "button", className: "btn" }, "Save this route as a favourite");
+  const favSave = h("button", { type: "button", className: "btn" }, ...iconLabel("star", "Save this route as a favourite"));
   const favCard = h("section", { className: "card", "aria-labelledby": "h-fav" },
     h("h2", { id: "h-fav" }, "Favourite routes"),
     h("p", { className: "muted" }, "A favourite fills in the form with its standard distance. Change anything before you save."),
@@ -314,7 +315,7 @@ export function createLogView(ctx) {
       notes: trip.notes,
     });
     formTitle.textContent = "Edit trip";
-    submitBtn.textContent = "Save changes";
+    setLabel(submitBtn, "Save changes");
     cancelBtn.hidden = false;
     form.scrollIntoView({ behavior: "smooth", block: "start" });
     fromIn.focus();
@@ -325,7 +326,7 @@ export function createLogView(ctx) {
   function cancelEdit() {
     editingId = null;
     formTitle.textContent = "New trip";
-    submitBtn.textContent = "Save trip";
+    setLabel(submitBtn, "Save trip");
     cancelBtn.hidden = true;
     fillDefaults();
     update();
@@ -349,7 +350,7 @@ export function createLogView(ctx) {
     if (wasEditing) {
       editingId = null;
       formTitle.textContent = "New trip";
-      submitBtn.textContent = "Save trip";
+      setLabel(submitBtn, "Save trip");
       cancelBtn.hidden = true;
       fillDefaults();
       ctx.announce(`Trip updated: ${label}.`);
@@ -429,7 +430,7 @@ export function createLogView(ctx) {
       favList.after(favEmpty);
       return;
     }
-    const items = data.favourites.map((fav) => {
+    const items = data.favourites.map((fav, index) => {
       const vehicle = data.vehicles.find((v) => v.id === fav.vehicleId);
       const unit = vehicle ? UNIT_LABELS[vehicle.unit] : "";
       return h("li", { className: "fav-item" },
@@ -440,7 +441,7 @@ export function createLogView(ctx) {
           onclick: () => {
             editingId = null;
             formTitle.textContent = "New trip";
-            submitBtn.textContent = "Save trip";
+            setLabel(submitBtn, "Save trip");
             cancelBtn.hidden = true;
             setForm({
               date: localIsoDate(),
@@ -456,6 +457,7 @@ export function createLogView(ctx) {
             distanceIn.focus();
           },
         },
+          routeShield(String(index + 1)),
           h("span", { className: "fav-name" }, fav.name),
           h("span", { className: "fav-meta" }, `${fav.from} to ${fav.to} · ${formatNumber(fav.distance, 2)} ${unit}${fav.roundTrip ? ", round trip" : ""}`),
         ),
@@ -467,7 +469,7 @@ export function createLogView(ctx) {
             const next = { ...ctx.getData(), favourites: ctx.getData().favourites.filter((f) => f.id !== fav.id) };
             if (ctx.commit(next)) ctx.announce(`Removed favourite ${fav.name}.`);
           },
-        }, "Remove"),
+        }, ...iconLabel("close", "Remove")),
       );
     });
     favList.append(...items);
@@ -500,14 +502,15 @@ export function createLogView(ctx) {
           if (editingId === t.id) cancelEdit();
           if (ctx.commit(removeTrip(ctx.getData(), t.id))) ctx.announce(`Deleted the trip ${label}.`);
         },
-      }, confirmDeleteId === t.id ? "Really delete?" : "Delete");
+      }, ...iconLabel("trash", confirmDeleteId === t.id ? "Really delete?" : "Delete"));
       return h("li", { className: "trip-item" },
+        distanceMarker(formatNumber(tripTotal(t), 1), vehicle ? (vehicle.unit === "miles" ? "mi" : "km") : ""),
         h("div", { className: "trip-main" },
-          h("p", { className: "trip-title" }, `${t.from} to ${t.to}`),
+          routeTitle(t.from, t.to),
           h("p", { className: "trip-meta" },
             h("time", { dateTime: t.date }, formatIsoDate(t.date)),
             " · ",
-            h("span", { className: "tag" }, purpose),
+            h("span", { className: "tag", dataset: { purpose: t.purpose } }, purpose),
             vehicle ? ` · ${vehicle.name}` : "",
           ),
           h("p", { className: "trip-figures" },
@@ -517,7 +520,7 @@ export function createLogView(ctx) {
           t.notes ? h("p", { className: "trip-notes" }, t.notes) : null,
         ),
         h("div", { className: "row-actions" },
-          h("button", { type: "button", className: "btn small", "aria-label": `Edit ${label}`, onclick: () => startEdit(t) }, "Edit"),
+          h("button", { type: "button", className: "btn small", "aria-label": `Edit ${label}`, onclick: () => startEdit(t) }, ...iconLabel("edit", "Edit")),
           deleteBtn,
         ),
       );

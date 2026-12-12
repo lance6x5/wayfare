@@ -16,6 +16,7 @@ $mime = @{
   ".json" = "application/json; charset=utf-8"; ".webmanifest" = "application/manifest+json"
   ".svg" = "image/svg+xml"; ".png" = "image/png"; ".jpg" = "image/jpeg"; ".jpeg" = "image/jpeg"
   ".wasm" = "application/wasm"; ".task" = "application/octet-stream"; ".tflite" = "application/octet-stream"
+  ".woff2" = "font/woff2"
   ".md" = "text/plain; charset=utf-8"
 }
 

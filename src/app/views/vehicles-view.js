@@ -6,6 +6,7 @@ import { h, emptyState } from "../dom.js";
 import { addVehicle, updateVehicle, removeVehicle, parseRateRows } from "../../core/model.js";
 import { UNITS, UNIT_LABELS } from "../../core/types.js";
 import { stagger } from "../../ui/effects.js";
+import { iconLabel, setLabel } from "../../ui/icons.js";
 
 /** @typedef {import("../context.js").AppContext} AppContext */
 /** @typedef {import("../context.js").View} View */
@@ -36,7 +37,7 @@ export function createVehiclesView(ctx) {
       h("div", { className: "field" }, h("label", { for: "veh-name" }, "Name"), addName, addErr),
       h("div", { className: "field" }, h("label", { for: "veh-unit" }, "Distances in"), addUnit),
     ),
-    h("div", { className: "actions" }, h("button", { type: "submit", className: "btn primary" }, "Add vehicle")),
+    h("div", { className: "actions" }, h("button", { type: "submit", className: "btn primary" }, ...iconLabel("plus", "Add vehicle"))),
   );
   addForm.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -102,11 +103,11 @@ export function createVehiclesView(ctx) {
     const rateRows = years.map((y) => addRow(y, String(v.rates[y])));
     const freshRow = addRow("", "");
     const errEl = h("p", { className: "field-error", hidden: true, "aria-live": "polite" });
-    const deleteBtn = h("button", { type: "button", className: "btn ghost danger" }, confirmDeleteId === v.id ? "Really delete this vehicle?" : "Delete vehicle");
+    const deleteBtn = h("button", { type: "button", className: "btn ghost danger" }, ...iconLabel("trash", confirmDeleteId === v.id ? "Really delete this vehicle?" : "Delete vehicle"));
 
     const form = h("form", { className: "card vehicle-card", id: `veh-${v.id}`, novalidate: true, "aria-labelledby": `vh-${v.id}` },
       h("h2", { id: `vh-${v.id}` }, v.name),
-      h("p", { className: "muted" }, `${tripCount} ${tripCount === 1 ? "trip" : "trips"} · distances in ${unitLabel}`),
+      h("p", { className: "muted vehicle-meta" }, `${tripCount} ${tripCount === 1 ? "trip" : "trips"} · distances in ${unitLabel}`),
       h("div", { className: "field-pair" },
         h("div", { className: "field" }, h("label", { for: `vn-${v.id}` }, "Name"), nameIn),
         h("div", { className: "field" }, h("label", { for: `vu-${v.id}` }, "Distances in"), unitIn, unitNote),
@@ -116,7 +117,7 @@ export function createVehiclesView(ctx) {
       freshRow,
       errEl,
       h("div", { className: "actions" },
-        h("button", { type: "submit", className: "btn primary" }, "Save vehicle"),
+        h("button", { type: "submit", className: "btn primary" }, ...iconLabel("check", "Save vehicle")),
         deleteBtn,
       ),
     );
@@ -143,7 +144,7 @@ export function createVehiclesView(ctx) {
     deleteBtn.addEventListener("click", () => {
       if (confirmDeleteId !== v.id) {
         confirmDeleteId = v.id;
-        deleteBtn.textContent = "Really delete this vehicle?";
+        setLabel(deleteBtn, "Really delete this vehicle?");
         return;
       }
       confirmDeleteId = null;

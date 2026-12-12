@@ -38,6 +38,6 @@ The app works offline after the first visit. It has no build step and no npm dep
 
 ## Files
 
-- `index.html`, `src/app/` (screens and start-up), `src/core/` (the logic, no DOM), `src/ui/` (styles and motion), `sw.js` (offline cache), `manifest.webmanifest`.
+- `index.html`, `src/app/` (screens and start-up), `src/core/` (the logic, no DOM), `src/ui/` (styles, icons and motion), `fonts/` (Barlow and Barlow Condensed, see THIRD-PARTY-NOTICES.md), `sw.js` (offline cache), `manifest.webmanifest`.
 - `scripts/` (local server, type check, browser test runner), `tests/` (unit and browser tests).
 - `CHANGELOG.md` lists the versions.

@@ -8,6 +8,7 @@ import { emptyData } from "../core/validate.js";
 import { updateSettings } from "../core/model.js";
 import { THEMES } from "../core/types.js";
 import { burst, chime, withViewTransition } from "../ui/effects.js";
+import { setIcon, setLabel } from "../ui/icons.js";
 import { createLogView } from "./views/log-view.js";
 import { createYearView } from "./views/year-view.js";
 import { createVehiclesView } from "./views/vehicles-view.js";
@@ -134,9 +135,11 @@ function boot() {
     const { theme, sound } = data.settings;
     if (theme === "auto") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = theme;
-    themeBtn.textContent = `Theme: ${THEME_NAMES[theme]}`;
+    setLabel(themeBtn, `Theme: ${THEME_NAMES[theme]}`);
+    setIcon(themeBtn, theme === "auto" ? "auto" : theme === "light" ? "sun" : "moon");
     themeBtn.setAttribute("aria-label", `Colour theme: ${THEME_NAMES[theme]}. Press to change.`);
-    soundBtn.textContent = `Celebration sound: ${sound ? "on" : "off"}`;
+    setLabel(soundBtn, `Celebration sound: ${sound ? "on" : "off"}`);
+    setIcon(soundBtn, sound ? "soundOn" : "soundOff");
     soundBtn.setAttribute("aria-pressed", String(sound));
   }
 
